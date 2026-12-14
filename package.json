@@ -1,0 +1,28 @@
+{
+  "name": "musicverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MUSICVERSE – Feel Every Beat. Premium music streaming platform with a real-time audio visualizer.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n API,WEB -c magenta,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "db:init": "node server/src/db/init.js",
+    "db:seed": "node server/src/db/seed.js",
+    "db:reset": "node server/src/db/seed.js --reset",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
