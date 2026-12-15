@@ -8,7 +8,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install --legacy-peer-deps",
     "dev": "concurrently -k -n API,WEB -c magenta,cyan \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
@@ -16,7 +16,6 @@
     "start": "npm --prefix server run start",
     "db:init": "node server/src/db/init.js",
     "db:seed": "node server/src/db/seed.js",
-    "db:reset": "node server/src/db/seed.js --reset",
     "test": "npm --prefix server test && npm --prefix client test",
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",

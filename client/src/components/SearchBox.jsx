@@ -66,12 +66,15 @@ export default function SearchBox({ onNavigate }) {
   // debounced suggestions
   useEffect(() => {
     const q = query.trim();
+    // Cancel immediately when the query changes, not after the debounce delay.
+    abortRef.current?.abort();
     if (!q) {
       setSuggest(null);
       setLoading(false);
       setActive(-1);
       return undefined;
     }
+    setSuggest(null);
     setLoading(true);
     clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
@@ -80,12 +83,11 @@ export default function SearchBox({ onNavigate }) {
       abortRef.current = ctrl;
       try {
         const res = await api.search(q, { signal: ctrl.signal });
-        setSuggest(res);
-        setActive(-1);
+        if (!ctrl.signal.aborted) { setSuggest(res); setActive(-1); }
       } catch (err) {
-        if (err?.name !== 'AbortError') setSuggest(null);
+        if (!ctrl.signal.aborted && err?.name !== 'AbortError') setSuggest(null);
       } finally {
-        setLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     }, 180);
     return () => clearTimeout(debounceRef.current);

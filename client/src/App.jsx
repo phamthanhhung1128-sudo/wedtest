@@ -1,5 +1,9 @@
-import { useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import MusicHome from './pages/MusicHome.jsx';
+import { Movies, MovieDetail } from './pages/Movies.jsx';
+import { Forum, ForumPost } from './pages/Forum.jsx';
+import AdminMovies from './pages/admin/AdminMovies.jsx';
+import { useLayoutEffect, lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType, Navigate } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
@@ -7,24 +11,24 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { LibraryProvider } from './context/LibraryContext.jsx';
 import { PlayerProvider } from './context/PlayerContext.jsx';
 import Layout from './components/Layout.jsx';
-import HomePage from './pages/HomePage.jsx';
-import Discover from './pages/Discover.jsx';
-import Search from './pages/Search.jsx';
-import Explore from './pages/Explore.jsx';
-import Genres from './pages/Genres.jsx';
-import GenreDetail from './pages/GenreDetail.jsx';
-import ArtistDetail from './pages/ArtistDetail.jsx';
-import AlbumDetail from './pages/AlbumDetail.jsx';
-import SongDetail from './pages/SongDetail.jsx';
-import Favorites from './pages/Favorites.jsx';
-import Playlists from './pages/Playlists.jsx';
-import PlaylistDetail, { FeaturedPlaylistPage } from './pages/PlaylistDetail.jsx';
-import History from './pages/History.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
-import Profile from './pages/Profile.jsx';
-import Settings from './pages/Settings.jsx';
-import NotFound from './pages/NotFound.jsx';
+const Discover = lazy(() => import('./pages/Discover.jsx'));
+const Search = lazy(() => import('./pages/Search.jsx'));
+const Explore = lazy(() => import('./pages/Explore.jsx'));
+const Genres = lazy(() => import('./pages/Genres.jsx'));
+const GenreDetail = lazy(() => import('./pages/GenreDetail.jsx'));
+const ArtistDetail = lazy(() => import('./pages/ArtistDetail.jsx'));
+const AlbumDetail = lazy(() => import('./pages/AlbumDetail.jsx'));
+const SongDetail = lazy(() => import('./pages/SongDetail.jsx'));
+const Favorites = lazy(() => import('./pages/Favorites.jsx'));
+const Playlists = lazy(() => import('./pages/Playlists.jsx'));
+const PlaylistDetail = lazy(() => import('./pages/PlaylistDetail.jsx'));
+const FeaturedPlaylistPage = lazy(() => import('./pages/PlaylistDetail.jsx').then(module => ({ default: module.FeaturedPlaylistPage })));
+const History = lazy(() => import('./pages/History.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Register = lazy(() => import('./pages/Register.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 import Admin from './pages/Admin.jsx';
 import { LoadingState } from './components/ui.jsx';
 
@@ -38,14 +42,19 @@ const AdminPlaylists = lazy(() => import('./pages/admin/AdminPlaylists.jsx'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers.jsx'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent.jsx'));
 
-/** Scroll to top on every route change. */
+// Restore scroll position on browser back/forward without changing query-driven filters.
+const scrollPositions = new Map();
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    const scroller = document.querySelector('.main-scroll');
-    if (scroller) scroller.scrollTop = 0;
-    else window.scrollTo(0, 0);
-  }, [pathname]);
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  useLayoutEffect(() => {
+    const position = navigationType === 'POP' ? (scrollPositions.get(location.key) || 0) : 0;
+    window.scrollTo({ top: position, behavior: 'auto' });
+    return () => {
+      scrollPositions.set(location.key, window.scrollY);
+      if (scrollPositions.size > 100) scrollPositions.delete(scrollPositions.keys().next().value);
+    };
+  }, [location.key, navigationType]);
   return null;
 }
 
@@ -61,7 +70,11 @@ function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<MusicHome />} />
+        <Route path="movies" element={<Movies />} />
+        <Route path="movies/:id" element={<MovieDetail />} />
+        <Route path="forum" element={<Forum />} />
+        <Route path="forum/:id" element={<ForumPost />} />
         <Route path="discover" element={<Discover />} />
         <Route path="search" element={<Search />} />
         <Route path="explore" element={<Explore />} />
@@ -85,6 +98,7 @@ function AppRoutes() {
         <Route path="admin" element={<Admin />}>
           <Route index element={<Lazy><AdminDashboard /></Lazy>} />
           <Route path="songs" element={<Lazy><AdminSongs /></Lazy>} />
+          <Route path="movies" element={<AdminMovies />} />
           <Route path="albums" element={<Lazy><AdminAlbums /></Lazy>} />
           <Route path="artists" element={<Lazy><AdminArtists /></Lazy>} />
           <Route path="genres" element={<Lazy><AdminGenres /></Lazy>} />

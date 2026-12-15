@@ -18,7 +18,8 @@ const server = app.listen(config.port, '0.0.0.0', async () => {
   }
 });
 
-server.requestTimeout = 60_000;
+// Large video uploads may take longer than ordinary API requests.
+server.requestTimeout = 60 * 60 * 1000;
 server.headersTimeout = 65_000;
 
 function shutdown(signal) {

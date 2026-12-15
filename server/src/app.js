@@ -15,6 +15,7 @@ import { tracksRouter } from './routes/tracks.js';
 import { statsRouter } from './routes/stats.js';
 import { adminRouter } from './routes/admin.js';
 import { listsRouter } from './routes/lists.js';
+import { communityRouter } from './routes/community.js';
 
 export function createApp() {
   const app = express();
@@ -31,7 +32,7 @@ export function createApp() {
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-        'media-src': ["'self'", 'blob:', 'data:'],
+        'media-src': ["'self'", 'blob:', 'data:', 'https:', 'http:'],
         'connect-src': ["'self'"],
         'frame-ancestors': ["'self'", 'https://*.e2b.app', 'https://*.arena.ai', 'https://arena.ai'],
       },
@@ -86,6 +87,8 @@ export function createApp() {
   app.use('/uploads/images', express.static(config.uploads.imageDir, { maxAge: '7d' }));
   app.use('/uploads/audio', express.static(config.uploads.audioDir, { maxAge: '7d', acceptRanges: true }));
 
+  app.use('/uploads/video', express.static(path.join(config.uploads.dir, 'video'), { maxAge: '7d', acceptRanges: true }));
+
   // ---- API routes --------------------------------------------------------
   app.use(attachUser);
 
@@ -99,6 +102,7 @@ export function createApp() {
     res.status(db === 'up' ? 200 : 503).json({ ok: db === 'up', db, uptime: Math.round(process.uptime()), env: config.env });
   });
 
+  app.use('/api', communityRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/me', meRouter);
   app.use('/api/tracks', tracksRouter);

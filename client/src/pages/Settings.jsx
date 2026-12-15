@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Palette, Languages, Volume2, AudioLines, Sparkles, Database, Info, Check, RotateCcw, Trash2, Download,
-  Sun, Moon, Gauge, Eye, EyeOff, Headphones, ShieldAlert, SearchX, FileJson,
+  Sun, Moon, Monitor, Gauge, Eye, EyeOff, Headphones, ShieldAlert, SearchX, FileJson,
 } from 'lucide-react';
 import { useI18n, LANGUAGES } from '../i18n/index.js';
 import { api } from '../lib/api.js';
@@ -114,6 +114,7 @@ export default function Settings() {
             <div className="segmented" role="radiogroup" aria-label={t('settings.theme')}>
               <button type="button" role="radio" aria-checked={settings.theme === 'dark'} className={`segmented-btn ${settings.theme === 'dark' ? 'is-active' : ''}`} onClick={() => applyAndToast({ theme: 'dark' })}><Moon size={14} aria-hidden="true" /> {t('settings.dark')}</button>
               <button type="button" role="radio" aria-checked={settings.theme === 'light'} className={`segmented-btn ${settings.theme === 'light' ? 'is-active' : ''}`} onClick={() => applyAndToast({ theme: 'light' })}><Sun size={14} aria-hidden="true" /> {t('settings.light')}</button>
+              <button type="button" role="radio" aria-checked={settings.theme === 'system'} className={`segmented-btn ${settings.theme === 'system' ? 'is-active' : ''}`} onClick={() => applyAndToast({ theme: 'system' })}><Monitor size={14} aria-hidden="true" /> {lang === 'vi' ? 'Hệ thống' : 'System'}</button>
             </div>
           </SettingRow>
 

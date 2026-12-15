@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = {
 /** Normalise stored settings (guard against corrupted values). */
 function sanitise(raw) {
   const s = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
-  if (!['dark', 'light'].includes(s.theme)) s.theme = 'dark';
+  if (!['dark', 'light', 'system'].includes(s.theme)) s.theme = 'dark';
   s.volume = Math.max(0, Math.min(1, Number(s.volume)));
   if (Number.isNaN(s.volume)) s.volume = 0.8;
   if (!['flow', 'pulse', 'react'].includes(s.visualizerStyle)) s.visualizerStyle = 'flow';
@@ -33,11 +33,18 @@ export function SettingsProvider({ children }) {
   const [saveData, setSaveData] = useState(false);
   const [lowBattery, setLowBattery] = useState(false);
 
-  // apply theme to <html>
+  // Resolve system mode dynamically; keep the stored preference distinct from it.
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', settings.theme === 'light' ? '#f4f2fb' : '#080910');
+    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
+    const apply = () => {
+      const resolved = settings.theme === 'system' ? (mq?.matches ? 'light' : 'dark') : settings.theme;
+      document.documentElement.dataset.theme = resolved;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', resolved === 'light' ? '#f7f5f0' : '#151514');
+    };
+    apply();
+    mq?.addEventListener?.('change', apply);
+    return () => mq?.removeEventListener?.('change', apply);
   }, [settings.theme]);
 
   // persist

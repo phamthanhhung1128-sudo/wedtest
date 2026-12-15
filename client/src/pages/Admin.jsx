@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
-  LayoutDashboard, Music2, Disc3, MicVocal, LayoutGrid, ListMusic, Users, Sparkles, ArrowLeft, ShieldAlert, LogIn,
+  LayoutDashboard, Music2, Disc3, MicVocal, LayoutGrid, ListMusic, Users, Sparkles, ArrowLeft, ShieldAlert, LogIn, Clapperboard,
 } from 'lucide-react';
 import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -9,6 +9,7 @@ import { EmptyState, LoadingState } from '../components/ui.jsx';
 const TABS = [
   { to: '/admin', end: true, key: 'dashboard', icon: LayoutDashboard },
   { to: '/admin/songs', key: 'songs', icon: Music2 },
+  { to: '/admin/movies', key: 'movies', icon: Clapperboard },
   { to: '/admin/albums', key: 'albums', icon: Disc3 },
   { to: '/admin/artists', key: 'artists', icon: MicVocal },
   { to: '/admin/genres', key: 'genres', icon: LayoutGrid },
@@ -65,7 +66,7 @@ export default function Admin() {
       <nav className="admin-tabs" aria-label={t('admin.title')} role="tablist">
         {TABS.map(({ to, key, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} role="tab" className={({ isActive }) => `admin-tab ${isActive ? 'is-active' : ''}`}>
-            <Icon size={16} aria-hidden="true" /> <span>{t(`admin.nav.${key}`)}</span>
+            <Icon size={16} aria-hidden="true" /> <span>{key === 'movies' ? 'Phim' : t(`admin.nav.${key}`)}</span>
           </NavLink>
         ))}
       </nav>
