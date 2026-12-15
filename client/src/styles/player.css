@@ -678,7 +678,7 @@ a.player-artist:hover { color: var(--text-2); }
   .fs-top { padding: 12px 14px 6px; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .player-bar {
     bottom: calc(60px + var(--safe-bottom));
     height: calc(76px + env(safe-area-inset-bottom, 0px));

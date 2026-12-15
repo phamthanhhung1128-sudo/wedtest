@@ -36,3 +36,24 @@ body { background: var(--shell-bg); }
 @media (max-width: 480px) { .site-logo { font-size: 28px; }.shell-search { min-width: 0; flex: 1; width: auto; }.searchbox-kbd { display: none; }.search-pop { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }.editorial-page { padding-left: 20px; padding-right: 20px; }.section-heading { align-items: start; }.section-links { flex-wrap: wrap; justify-content: flex-end; }.modal-backdrop { align-items: flex-end; padding: 0; }.modal { width: 100%; max-height: 90dvh; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }.watch-page video { margin-top: 20px; }.account-link { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 [data-motion='off'] .route-enter,[data-motion='off'] .skeleton-block::after { animation: none; }
+
+/* The current shell scrolls the document, not the removed .main-scroll pane. */
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+#root { min-height: 100%; height: auto; }
+.site-main { min-width: 0; }
+.site-main .route-enter > .page {
+  width: 100%;
+  padding: 32px clamp(20px, 4vw, 56px) 48px;
+}
+.site-main .route-enter > .page .page { padding: 0; }
+.site-main .route-enter > .page,
+.site-main .route-enter > .editorial-page,
+.site-main .route-enter > .watch-page { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .site-main .route-enter > .page { padding: 24px 18px 36px; }
+  .site-header { min-width: 0; }
+  .site-account { min-width: 0; }
+}
