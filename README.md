@@ -9,7 +9,7 @@ Cần Node.js 24 trở lên và MySQL. Sao chép `.env.example` thành `server/.
 ```sh
 npm install
 npm --prefix server install
-npm --prefix client install --legacy-peer-deps
+npm ci --prefix client --legacy-peer-deps
 npm run db:init
 npm run db:seed
 npm run dev
@@ -27,3 +27,14 @@ Tệp người dùng tải lên nằm trong `server/uploads` và không được
 npm --prefix client run build
 npm --prefix client test
 ```
+
+## Khắc phục lỗi `Failed to resolve entry for package "lucide-react"`
+
+Lỗi này có thể xảy ra khi thư mục `client/node_modules` cài đặt chưa đầy đủ hoặc cache Vite cũ. Dừng server Vite, mở terminal tại **thư mục gốc dự án**, rồi chạy:
+
+```sh
+npm ci --prefix client --legacy-peer-deps
+npm --prefix client run dev -- --force
+```
+
+`npm ci` cài lại dependency theo `client/package-lock.json` và thay thế `client/node_modules`; lệnh này không xóa cơ sở dữ liệu hay thư mục `server/uploads`. Tùy chọn `--force` buộc Vite tạo lại cache dependency. Nếu chạy cả API và web bằng `npm run dev`, chạy lệnh cài lại phía trên trước, rồi khởi động lại `npm run dev`. Kiểm tra đang dùng Node.js 24 trở lên (`node -v`) và không chạy lệnh cài song song với Vite.
