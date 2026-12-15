@@ -1,0 +1,15 @@
+{
+  "name": "MUSICVERSE – Feel Every Beat",
+  "short_name": "MUSICVERSE",
+  "description": "Nền tảng nghe nhạc cao cấp với visualizer theo nhịp thật, lời bài hát đồng bộ và danh sách phát cá nhân.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080910",
+  "theme_color": "#080910",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

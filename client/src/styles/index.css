@@ -1,0 +1,15 @@
+/* =============================================================================
+   MUSICVERSE – global stylesheet entry.
+   Order matters: tokens → base (reset + primitives) → feature styles.
+   ========================================================================== */
+@import '../design/tokens.css';
+@import '../design/base.css';
+@import './layout.css';
+@import './catalog.css';
+@import './player.css';
+@import './pages.css';
+@import './admin.css';
+
+@import './editorial.css';
+@import './experience.css';
+@import './studio.css';

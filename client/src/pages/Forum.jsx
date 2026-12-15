@@ -1,0 +1,25 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
+import { api } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { PageSkeleton, RetryState } from '../components/AsyncState.jsx';
+
+const date = value => value ? new Date(String(value).replace(' ', 'T') + (String(value).includes('T') ? '' : 'Z')).toLocaleDateString('vi-VN') : '';
+export function Forum() {
+  const [attempt, setAttempt] = useState(0);
+  const [posts, setPosts] = useState(null), [title, setTitle] = useState(''), [body, setBody] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const { isAuthenticated } = useAuth(); const navigate = useNavigate();
+  useEffect(() => { const controller = new AbortController(); setError(''); setPosts(null); api.get('/forum/posts', { signal: controller.signal }).then(r => setPosts(r.items)).catch(err => { if (err.name !== 'AbortError') setError('Không thể tải diễn đàn.'); }); return () => controller.abort(); }, [attempt]);
+  async function submit(e) { e.preventDefault(); setBusy(true); setError(''); try { const r = await api.post('/forum/posts', { title, body }); navigate(`/forum/${r.id}`); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  return <div className="editorial-page forum-page"><header className="forum-intro"><p className="eyebrow">CỘNG ĐỒNG</p><h1>Chuyện của chúng ta.</h1><p>Một góc nhỏ để chia sẻ những bài hát, bộ phim và câu chuyện bạn yêu thích.</p></header><div className="forum-columns"><section><div className="section-heading"><h2>Thảo luận gần đây</h2></div>{error && (posts ? <p className="inline-error" role="alert">{error}</p> : <RetryState message={error} onRetry={() => setAttempt(n => n + 1)} />)}{!posts && !error && <PageSkeleton label="Đang tải diễn đàn" />}{posts?.length === 0 && <div className="empty-editorial"><MessageCircle size={28} /><h3>Chưa có cuộc trò chuyện nào</h3><p>Hãy là người bắt đầu câu chuyện đầu tiên.</p></div>}<div className="post-list">{posts?.map(post => <Link className="post-card" key={post.id} to={`/forum/${post.id}`}><div className="post-card-meta">{post.author} <span>·</span> {date(post.createdAt)}</div><h3>{post.title}</h3><p>{post.body}</p><span className="post-comments"><MessageCircle size={14} /> {post.commentCount} bình luận</span></Link>)}</div></section><aside className="compose-card"><h2>Chia sẻ điều gì đó</h2><p>Mọi câu chuyện đều đáng được lắng nghe.</p>{isAuthenticated ? <form onSubmit={submit}><label>Tiêu đề<input required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} /></label><label>Nội dung<textarea required maxLength={10000} rows={6} value={body} onChange={e => setBody(e.target.value)} /></label><button className="solid-button" disabled={busy}>{busy ? 'Đang đăng…' : 'Đăng bài'}</button></form> : <Link className="solid-button" to="/login">Đăng nhập để viết bài</Link>}</aside></div></div>;
+}
+export function ForumPost() {
+  const { id } = useParams(), navigate = useNavigate(), { isAuthenticated, isAdmin } = useAuth();
+  const [data, setData] = useState(null), [body, setBody] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const load = useCallback(() => api.get(`/forum/posts/${id}`).then(setData).catch(() => setError('Không tìm thấy bài viết.')), [id]);
+  useEffect(() => { load(); }, [load]);
+  async function comment(e) { e.preventDefault(); setBusy(true); setError(''); try { await api.post(`/forum/posts/${id}/comments`, { body }); setBody(''); await load(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  async function remove(path, post = false) { if (!window.confirm('Bạn muốn xóa nội dung này?')) return; try { await api.del(path); if (post) navigate('/forum'); else await load(); } catch (err) { setError(err.message); } }
+  return <div className="editorial-page post-detail"><Link className="back-text" to="/forum">← Trở lại diễn đàn</Link>{error && <p className="inline-error" role="alert">{error}</p>}{data && <><p className="post-card-meta">{data.post.author} · {date(data.post.createdAt)}</p><h1>{data.post.title}</h1><p className="post-body">{data.post.body}</p>{isAdmin && <button className="plain-button" onClick={() => remove(`/forum/posts/${id}`, true)}>Xóa bài viết</button>}<div className="section-heading"><h2>Bình luận ({data.comments.length})</h2></div>{data.comments.map(c => <div className="comment" key={c.id}><div className="post-card-meta">{c.author} · {date(c.createdAt)}</div><p>{c.body}</p>{isAdmin && <button className="plain-button" onClick={() => remove(`/forum/comments/${c.id}`)}>Xóa</button>}</div>)}{isAuthenticated ? <form className="comment-form" onSubmit={comment}><label htmlFor="comment">Viết bình luận</label><textarea id="comment" required maxLength={5000} rows={4} value={body} onChange={e => setBody(e.target.value)} /><button className="solid-button" disabled={busy}>Gửi bình luận</button></form> : <p><Link to="/login">Đăng nhập</Link> để tham gia cuộc trò chuyện.</p>}</>}</div>;
+}

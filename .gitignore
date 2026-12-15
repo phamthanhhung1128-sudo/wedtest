@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# build output
+client/dist/
+dist/
+
+# environment
+.env
+.env.local
+server/.env
+client/.env
+
+# uploads created by admins at runtime
+server/uploads/*
+!server/uploads/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+coverage/
